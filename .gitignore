@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.env
+*.db
+.DS_Store
+.streamlit/
+*.log
+.vscode/
+.idea/
+~$*
+*.docx
+*.docx.png
