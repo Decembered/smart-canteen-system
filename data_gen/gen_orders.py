@@ -90,13 +90,19 @@ def generate_orders(weather_records, students, dishes):
                 minute = random.randint(0, 59)
                 order_time = datetime(dt.year, dt.month, dt.day, hour, minute, 0)
 
+                # 学生每餐通常点 2-3 份（主菜+配菜/饮料），早餐 1-2 份
+                if period == "breakfast":
+                    qty = random.choices([1, 2], weights=[0.4, 0.6])[0]
+                else:
+                    qty = random.choices([2, 3], weights=[0.5, 0.5])[0]
+
                 orders.append({
                     "student_id": student_id,
                     "dish_id": dish["dish_id"],
                     "weather_date": dt,
                     "order_time": order_time,
-                    "quantity": 1,
-                    "paid_amount": float(dish["price"]),
+                    "quantity": qty,
+                    "paid_amount": float(dish["price"]) * qty,
                 })
     return orders
 

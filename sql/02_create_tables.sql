@@ -59,6 +59,8 @@ CREATE TABLE dbo.dish_info (
     price DECIMAL(8,2) NOT NULL,                    -- 单价（元）
     calories_kcal INT NOT NULL,                     -- 热量（千卡）
     protein_g DECIMAL(6,2) NOT NULL,                -- 蛋白质含量（克）
+    fat_g DECIMAL(6,1) NULL,                        -- 脂肪含量（克）
+    carbs_g DECIMAL(6,1) NULL,                      -- 碳水化合物含量（克）
     is_available BIT NOT NULL DEFAULT 1,            -- 是否在售（1=在售，0=下架）
     CONSTRAINT PK_dish_info PRIMARY KEY (dish_id),
     CONSTRAINT FK_dish_window FOREIGN KEY (window_id) REFERENCES dbo.window_info(window_id),

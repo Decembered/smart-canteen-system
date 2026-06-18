@@ -212,7 +212,7 @@ def get_weather_order_correlation(start=None, end=None):
 def get_student_nutrition(student_id=None, start=None, end=None):
     sql = """
         SELECT student_no, student_name, order_date, dish_count,
-               total_calories_kcal, total_protein_g, total_paid_amount
+               total_calories_kcal, total_protein_g, total_fat_g, total_carbs_g, total_paid_amount
         FROM v_student_daily_nutrition
         WHERE 1=1
     """

@@ -40,7 +40,7 @@ WHERE latest.rn = 1;
 GO
 
 -- 4.2 学生每日营养摄入视图
--- 统计每位学生每天的用餐份数、总热量、总蛋白质、总消费金额
+-- 统计每位学生每天的用餐份数、总热量、总蛋白质、脂肪、碳水、总消费金额
 CREATE OR ALTER VIEW dbo.v_student_daily_nutrition
 AS
 SELECT
@@ -51,6 +51,8 @@ SELECT
     SUM(o.quantity) AS dish_count,                  -- 用餐份数
     SUM(d.calories_kcal * o.quantity) AS total_calories_kcal,   -- 总热量（千卡）
     CAST(SUM(d.protein_g * o.quantity) AS DECIMAL(10,2)) AS total_protein_g, -- 总蛋白质（克）
+    CAST(SUM(d.fat_g * o.quantity) AS DECIMAL(10,2)) AS total_fat_g,         -- 总脂肪（克）
+    CAST(SUM(d.carbs_g * o.quantity) AS DECIMAL(10,2)) AS total_carbs_g,     -- 总碳水化合物（克）
     SUM(o.paid_amount) AS total_paid_amount         -- 总消费金额（元）
 FROM dbo.orders AS o
 INNER JOIN dbo.student_info AS s ON o.student_id = s.student_id
