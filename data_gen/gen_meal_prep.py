@@ -14,12 +14,6 @@ def generate_meal_prep(conn, weather_records):
     cursor.execute("SELECT window_id, canteen_id FROM window_info WHERE is_open = 1")
     windows = cursor.fetchall()
 
-    # 获取课程数据（按星期汇总人数）
-    cursor.execute("SELECT weekday, SUM(student_count) AS total FROM course_schedule GROUP BY weekday")
-    course_by_weekday = {}
-    for row in cursor:
-        course_by_weekday[row["weekday"]] = row["total"]
-
     # 获取天气系数
     weather_factor_map = {}
     for w in weather_records:
@@ -34,39 +28,52 @@ def generate_meal_prep(conn, weather_records):
             wf = 1.0
         weather_factor_map[str(w["weather_date"])] = wf
 
+    # 每个窗口基础备餐量（与实际订单量匹配，每窗口/餐段约 2-8 份）
+    window_base = {}
+    for win in windows:
+        wid = win["window_id"]
+        # 早餐窗口(10)稍高，其他窗口随机
+        if wid == 10:
+            window_base[wid] = 6  # 早餐窗口
+        else:
+            window_base[wid] = random.randint(3, 5)
+
     plans = []
     for w in weather_records:
         dt = w["weather_date"]
-        weekday = dt.isoweekday()  # 1=Mon, 7=Sun
+        weekday = dt.isoweekday()
         wf = weather_factor_map.get(str(dt), 1.0)
-        course_people = course_by_weekday.get(weekday, 80)  # 周末默认 80
+        is_weekend = weekday >= 6
 
         for win in windows:
             wid = win["window_id"]
             cid = win["canteen_id"]
-            # 每个窗口有不同基础值
-            base = 30 + (wid * 3)
-            predicted = int((course_people / 12.0 + base) * wf)
-            suggested = int(predicted * 1.12)
+            base = window_base[wid]
 
             for meal in ["早餐", "午餐", "晚餐"]:
                 if meal == "早餐":
-                    predicted_m = max(10, int(predicted * 0.35))
-                    suggested_m = max(12, int(suggested * 0.35))
+                    base_m = max(2, int(base * 0.6))
                 elif meal == "午餐":
-                    predicted_m = predicted
-                    suggested_m = suggested
+                    base_m = base
                 else:
-                    predicted_m = max(10, int(predicted * 0.55))
-                    suggested_m = max(12, int(suggested * 0.55))
+                    base_m = max(2, int(base * 0.75))
+
+                # 周末减少
+                if is_weekend:
+                    base_m = max(1, int(base_m * 0.5))
+
+                # 天气修正
+                predicted = max(1, int(base_m * wf))
+                # 备餐量 = 预测 + 5-15% 缓冲
+                suggested = max(1, int(predicted * random.uniform(1.05, 1.15)))
 
                 plans.append({
                     "canteen_id": cid,
                     "window_id": wid,
                     "plan_date": dt,
                     "meal_period": meal,
-                    "predicted_traffic": predicted_m,
-                    "suggested_servings": suggested_m,
+                    "predicted_traffic": predicted,
+                    "suggested_servings": suggested,
                 })
     return plans
 
